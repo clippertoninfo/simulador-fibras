@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plataforma Profesional de Estrategia Fibrera y Control Fiscal</title>
+    <!-- Tailwind CSS para diseño UI premium de alta densidad -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js para visualización financiera avanzada -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons para simbología intuitiva -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            950: '#022c22',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #10b981;
+            cursor: pointer;
+            transition: background .15s ease-in-out;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover { background: #059669; }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px; height: 18px; border: 0; border-radius: 50%;
+            background: #10b981; cursor: pointer; transition: background .15s ease-in-out;
+        }
+        input[type="range"]::-moz-range-thumb:hover { background: #059669; }
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button {
+            -webkit-appearance: none; margin: 0;
+        }
+        input[type=number] { -moz-appearance: textfield; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-full font-sans antialiased">
+
+    <!-- Navbar Superior -->
+    <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+                <div class="p-2 bg-brand-500/10 text-brand-500 rounded-xl border border-brand-500/20">
+                    <i data-lucide="line-chart" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold tracking-tight text-white flex items-center gap-1.5">
+                        Fibras<span class="text-brand-500 text-[10px] font-bold px-1.5 py-0.5 bg-brand-500/10 rounded border border-brand-500/20">PRO</span>
+                    </h1>
+                    <p class="text-[10px] text-slate-400">Plataforma de Control Fiscal y Simulación Contable</p>
+                </div>
+            </div>
+
+            <!-- Respaldo de Datos para evitar pérdidas en Google Sites / Caché -->
+            <div class="flex items-center gap-2">
+                <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800">
+                    <button onclick="exportBackupData()" class="text-[10px] text-slate-300 hover:text-white flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-slate-900 transition" title="Exportar respaldo JSON">
+                        <i data-lucide="download-cloud" class="w-3.5 h-3.5 text-brand-500"></i> <span class="hidden md:inline">Respaldar</span>
+                    </button>
+                    <button onclick="triggerImport()" class="text-[10px] text-slate-300 hover:text-white flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-slate-900 transition" title="Importar respaldo JSON">
+                        <i data-lucide="upload-cloud" class="w-3.5 h-3.5 text-sky-400"></i> <span class="hidden md:inline">Cargar</span>
+                    </button>
+                    <input type="file" id="import-file-input" class="hidden" accept=".json" onchange="importBackupData(event)">
+                </div>
+                <button onclick="promptResetSystem()" class="text-xs text-red-400 hover:text-red-300 flex items-center gap-1 px-2.5 py-2.5 rounded-xl border border-red-500/20 hover:bg-red-500/10 transition" title="Restablecer base de datos">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navegación por Pestañas del Sistema (5 Secciones Requeridas) -->
+    <nav class="bg-slate-900 border-b border-slate-800 sticky top-16 z-30">
+        <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
+            <div class="flex gap-1 overflow-x-auto py-2 no-scrollbar">
+                <button onclick="switchTab('tab-dashboard')" id="btn-tab-dashboard" class="px-4 py-2.5 rounded-lg text-xs font-bold transition flex items-center gap-2 whitespace-nowrap bg-brand-600 text-white shadow-md">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i> 1. Dashboard de Estado
+                </button>
+                <button onclick="switchTab('tab-portafolio')" id="btn-tab-portafolio" class="px-4 py-2.5 rounded-lg text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-400 hover:text-slate-200 hover:bg-slate-800">
+                    <i data-lucide="briefcase" class="w-4 h-4"></i> 2. Portafolio Activo
+                </button>
+                <button onclick="switchTab('tab-compras')" id="btn-tab-compras" class="px-4 py-2.5 rounded-lg text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-400 hover:text-slate-200 hover:bg-slate-800">
+                    <i data-lucide="arrow-left-right" class="w-4 h-4"></i> 3. Compras/Ventas
+                </button>
+                <button onclick="switchTab('tab-dividendos')" id="btn-tab-dividendos" class="px-4 py-2.5 rounded-lg text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-400 hover:text-slate-200 hover:bg-slate-800">
+                    <i data-lucide="percent" class="w-4 h-4"></i> 4. Control de Dividendos
+                </button>
+                <button onclick="switchTab('tab-aportaciones')" id="btn-tab-aportaciones" class="px-4 py-2.5 rounded-lg text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-400 hover:text-slate-200 hover:bg-slate-800">
+                    <i data-lucide="wallet" class="w-4 h-4"></i> 5. Aportaciones y Retorno
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Área Principal de Contenido -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ================= PESTAÑA 1: DASHBOARD ================= -->
+        <section id="tab-dashboard" class="space-y-6 tab-content">
+            <!-- KPI Grid -->
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+                <div class="bg-slate-900 p-4.5 rounded-2xl border border-slate-800 shadow-md">
+                    <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Capital Neto Cuenta</span>
+                    <h3 id="dash-kpi-aportaciones" class="text-base sm:text-lg font-extrabold text-white">$0.00</h3>
+                    <p class="text-[9px] text-slate-500 mt-1">Efectivo total en plataforma</p>
+                </div>
+                <div class="bg-slate-900 p-4.5 rounded-2xl border border-slate-800 shadow-md">
+                    <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Valor en Mercado</span>
+                    <h3 id="dash-kpi-market-value" class="text-base sm:text-lg font-extrabold text-white">$0.00</h3>
+                    <p class="text-[9px] text-slate-500 mt-1">Títulos × precio actual</p>
+                </div>
+                <div class="bg-slate-900 p-4.5 rounded-2xl border border-slate-800 shadow-md">
+                    <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Dividendos Cobrados</span>
+                    <h3 id="dash-kpi-dividends" class="text-base sm:text-lg font-extrabold text-brand-500">$0.00</h3>
+                    <p id="dash-kpi-tax-sub" class="text-[9px] text-red-400 mt-1">Retenciones: $0.00</p>
+                </div>
+                <div class="bg-slate-900 p-4.5 rounded-2xl border border-slate-800 shadow-md">
+                    <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Plusvalía/Minusvalía</span>
+                    <h3 id="dash-kpi-total-return" class="text-base sm:text-lg font-extrabold text-white">$0.00</h3>
+                    <p id="dash-kpi-total-return-pct" class="text-[9px] text-slate-400 mt-1">0.00% Retorno Global</p>
+                </div>
+                <div class="bg-slate-900 p-4.5 rounded-2xl border border-slate-800 shadow-md col-span-2 lg:col-span-1">
+                    <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Yield Promedio (YoC)</span>
+                    <h3 id="dash-kpi-portfolio-yield" class="text-base sm:text-lg font-extrabold text-purple-400">0.00%</h3>
+                    <p class="text-[9px] text-slate-500 mt-1">Ponderado s/ costo real</p>
+                </div>
+            </div>
+
+            <!-- Gráficos de Visualización -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Gráfico de Concentración y Distribución -->
+                <div class="bg-slate-900 rounded-2xl border border-slate-800 p-5 shadow-lg flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 mb-1">
+                            <i data-lucide="pie-chart" class="w-4 h-4 text-brand-500"></i> Distribución de Capital Invertido
+                        </h3>
+                        <p class="text-[10px] text-slate-500 mb-4">Concentración por costo promedio de adquisición</p>
+                    </div>
+                    <div class="relative h-56 flex items-center justify-center">
+                        <canvas id="chart-distribution"></canvas>
+                        <div id="fallback-distribution" class="absolute hidden text-xs text-slate-500 text-center px-4">
+                            No hay datos suficientes para graficar la concentración.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráfico de Historial de Dividendos Cobrados -->
+                <div class="bg-slate-900 rounded-2xl border border-slate-800 p-5 shadow-lg flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 mb-1">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4 text-brand-500"></i> Historial de Dividendos Netos
+                        </h3>
+                        <p class="text-[10px] text-slate-500 mb-4">Flujos mensuales/trimestrales históricos cobrados libres de ISR</p>
+                    </div>
+                    <div class="relative h-56 flex items-center justify-center">
+                        <canvas id="chart-dividend-history"></canvas>
+                        <div id="fallback-dividend-history" class="absolute hidden text-xs text-slate-500 text-center px-4">
+                            Registra tus pagos de dividendos en la sección 4 para ver el historial de flujos.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráfico de Proyección de Crecimiento -->
+                <div class="bg-slate-900 rounded-2xl border border-slate-800 p-5 shadow-lg flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 mb-1">
+                            <i data-lucide="trending-up" class="w-4 h-4 text-brand-500"></i> Proyección del Portafolio (10 Años)
+                        </h3>
+                        <div class="flex gap-2 items-center mb-4">
+                            <input type="number" id="proj-monthly-add" value="5000" class="w-20 bg-slate-950 border border-slate-800 rounded px-2 py-0.5 text-[10px] text-white focus:outline-none" title="Aportación mensual proyectada">
+                            <span class="text-[9px] text-slate-500">Aporte mensual MXN</span>
+                        </div>
+                    </div>
+                    <div class="relative h-44 flex items-center justify-center">
+                        <canvas id="chart-projection"></canvas>
+                    </div>
+                    <div class="flex items-center justify-between text-[10px] text-slate-400 mt-2 bg-slate-950 p-2 rounded-lg border border-slate-800/40">
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="proj-reinvest" checked onchange="updateProjectionChart()" class="rounded border-slate-800 bg-slate-900 text-brand-500 h-3.5 w-3.5">
+                            <span>Reinvertir Dividendos</span>
+                        </label>
+                        <span id="proj-total-end" class="font-bold text-white">Fin: $0.00</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PESTAÑA 2: PORTAFOLIO ACTIVO ================= -->
+        <section id="tab-portafolio" class="space-y-6 tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Columna Izquierda: Listado y Editor de Fibras (col-span-2) -->
+                <div class="lg:col-span-2 bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-lg">
+                    <div class="p-5 border-b border-slate-800 flex flex-wrap gap-4 items-center justify-between bg-slate-900/40">
+                        <div>
+                            <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+                                <i data-lucide="briefcase" class="w-4.5 h-4.5 text-brand-500"></i> Portafolio de Fibras
+                            </h2>
+                            <p class="text-xs text-slate-400">Edita directamente tu Costo Promedio contable o desliza para simular rendimientos proyectados.</p>
+                        </div>
+                        <button onclick="openAddFibraModal()" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center gap-1.5 transition shadow-sm">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Crear Clave de Pizarra
+                        </button>
+                    </div>
+
+                    <!-- Contenedor Dinámico de Fibras -->
+                    <div id="portfolio-list" class="divide-y divide-slate-800/80 p-5 space-y-6">
+                        <!-- Inyección Javascript -->
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Proyección de flujos y Distribución de Capital -->
+                <div class="space-y-6">
+                    <!-- Tarjeta 1: Ingreso Proyectado -->
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-5 shadow-lg flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 mb-1">
+                                <i data-lucide="calculator" class="w-4 h-4 text-brand-500"></i> Ingreso Anualizado Proyectado
+                            </h3>
+                            <p class="text-[10px] text-slate-500 mb-4">Estimación anualizada neta basada en tus simulaciones en tiempo real</p>
+                        </div>
+                        <div class="relative h-60 flex items-center justify-center">
+                            <canvas id="chart-portfolio-income"></canvas>
+                            <div id="fallback-portfolio-income" class="absolute hidden text-xs text-slate-500 text-center px-4">
+                                No hay datos suficientes para proyectar flujos de ingresos.
+                            </div>
+                        </div>
+                        <div class="mt-4 bg-slate-950 p-3 rounded-xl border border-slate-800/60 space-y-2 text-xs">
+                            <div class="flex justify-between text-slate-400">
+                                <span>Total Neto Anualizado:</span>
+                                <span id="sim-net-annual-total" class="font-bold text-white">$0.00</span>
+                            </div>
+                            <div class="flex justify-between text-slate-400">
+                                <span>Promedio Mensual Neto:</span>
+                                <span id="sim-net-monthly-total" class="font-bold text-brand-500">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta 2: Distribución de Capital Invertido -->
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-5 shadow-lg flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 mb-1">
+                                <i data-lucide="pie-chart" class="w-4 h-4 text-brand-500"></i> Concentración de Capital Invertido
+                            </h3>
+                            <p class="text-[10px] text-slate-500 mb-4">Porcentaje de participación de cada fibra basado en el costo real</p>
+                        </div>
+                        <div class="relative h-56 flex items-center justify-center">
+                            <canvas id="chart-portfolio-distribution"></canvas>
+                            <div id="fallback-portfolio-distribution" class="absolute hidden text-xs text-slate-500 text-center px-4">
+                                No hay datos suficientes para graficar la distribución.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PESTAÑA 3: BITÁCORA DE COMPRAS/VENTAS ================= -->
+        <section id="tab-compras" class="space-y-6 tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Formulario de Compra/Venta -->
+                <div class="bg-slate-900 rounded-2xl border border-slate-800 p-5 shadow-lg h-fit">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4 flex items-center gap-1.5">
+                        <i data-lucide="arrow-left-right" class="w-4 h-4 text-brand-500"></i> Registrar Operación de Mercado
+                    </h3>
+                    <form id="purchase-form" onsubmit="executeTransaction(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 mb-1.5 uppercase">Tipo de Movimiento</label>
+                            <select id="trans-type" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-brand-500">
+                                <option value="BUY" class="text-brand-500 font-bold">COMPRA (Descuenta efectivo de sección 5)</option>
+                                <option value="SELL" class="text-red-400 font-bold">VENTA (Suma efectivo a sección 5)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 mb-1.5 uppercase">Seleccionar Fibra</label>
+                            <select id="purchase-fibra-select" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-500">
+                                <!-- Inyección JS -->
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 mb-1.5 uppercase">Títulos / Certificados</label>
+                                <input type="number" id="purchase-quantity" min="1" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-500" placeholder="Ej. 500">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 mb-1.5 uppercase">Precio de Operación</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-slate-500 text-xs">$</span>
+                                    <input type="number" step="0.0001" id="purchase-price" required class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-6 pr-2.5 py-2 text-xs text-white focus:outline-none focus:border-brand-500" placeholder="Ej. 11.45">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pt-2">
+                            <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold py-2.5 rounded-xl transition shadow flex items-center justify-center gap-1.5">
+                                <i data-lucide="check-circle" class="w-4 h-4"></i> Procesar y Liquidar Orden
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Historial de operaciones registradas -->
+                <div class="lg:col-span-2 bg-slate-900 rounded-2xl border border-slate-800 p-5 shadow-lg flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4 flex items-center gap-1.5">
+                            <i data-lucide="history" class="w-4 h-4 text-brand-500"></i> Historial de Órdenes Ejecutadas (Compras/Ventas)
+                        </h3>
+                        <div class="overflow-x-auto rounded-xl border border-slate-800 max-h-96 overflow-y-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-950 text-[9px] text-slate-400 uppercase tracking-wider font-bold border-b border-slate-800">
+                                        <th class="p-3">Fecha</th>
+                                        <th class="p-3">Tipo</th>
+                                        <th class="p-3">Fibra</th>
+                                        <th class="p-3 text-right">Títulos</th>
+                                        <th class="p-3 text-right">Precio de Ejecución</th>
+                                        <th class="p-3 text-right">Monto Liquidado</th>
+                                        <th class="p-3 text-center">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="compras-history-rows" class="divide-y divide-slate-800/60 text-xs">
+                                    <!-- Inyección de JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PESTAÑA 4: CONTROL DE DIVIDENDOS ================= -->
+        <section id="tab-dividendos" class="space-y-6 tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Formulario de Dividendos -->
+                <div class="bg-slate-900 rounded-2xl border border-slate-800 p-5 shadow-lg h-fit">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4 flex items-center gap-1.5">
+                        <i data-lucide="percent" class="w-4 h-4 text-brand-500"></i> Registrar Distribución de Dividendo
+                    </h3>
+                    <form id="dividend-form" onsubmit="executeDividend(event)" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 mb-1.5 uppercase">Seleccionar Fibra</label>
+                                <select id="div-fibra-select" required onchange="syncDividendFormFields()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-500">
+                                    <!-- Inyección JS -->
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 mb-1.5 uppercase">Fecha de Pago</label>
+                                <input type="date" id="div-date" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-500">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 mb-1.5 uppercase">Títulos al Pago</label>
+                                <input type="number" id="div-quantity" min="1" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-500" placeholder="Ej. 1000">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 mb-1.5 uppercase">Costo Promedio al Pago</label>
+                                <input type="number" step="0.01" id="div-cost-basis" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-500" placeholder="Ej. 11.50">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 mb-1.5 uppercase">Precio Mercado al Pago</label>
+                                <input type="number" step="0.01" id="div-market-price" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-500" placeholder="Ej. 11.20">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 mb-1.5 uppercase">Periodicidad</label>
+                                <select id="div-frequency" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-500">
+                                    <option value="quarterly">Trimestral (Factor ×4)</option>
+                                    <option value="monthly">Mensual (Factor ×12)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Bloque Fiscal -->
+                        <div class="border-t border-slate-800 pt-3 space-y-3">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Distribución por Certificado (MXN)</span>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-400 mb-1 uppercase text-slate-300">Reembolso de Capital</label>
+                                    <input type="number" step="0.000001" id="div-reimbursement" value="0" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-brand-500" placeholder="Ej. 0.1540">
+                                    <span class="text-[8px] text-brand-400 block mt-1">Exento de Impuestos (ISR)</span>
+                                </div>
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-400 mb-1 uppercase text-slate-300">Resultado Fiscal</label>
+                                    <input type="number" step="0.000001" id="div-fiscal-result" value="0" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-brand-500" placeholder="Ej. 0.0820">
+                                    <span class="text-[8px] text-red-400 block mt-1">Sujeto a Retención (30% ISR)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold py-2.5 rounded-xl transition shadow flex items-center justify-center gap-1.5">
+                            <i data-lucide="check-circle" class="w-4 h-4"></i> Guardar Distribución
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Bitácora -->
+                <div class="lg:col-span-2 bg-slate-900 rounded-2xl border border-slate-800 p-5 shadow-lg flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4 flex items-center gap-1.5">
+                            <i data-lucide="receipt" class="w-4 h-4 text-brand-500"></i> Bitácora de Dividendos Cobrados
+                        </h3>
+                        <div class="overflow-x-auto rounded-xl border border-slate-800 max-h-96 overflow-y-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-950 text-[9px] text-slate-400 uppercase tracking-wider font-bold border-b border-slate-800">
+                                        <th class="p-3">Fecha/Fibra</th>
+                                        <th class="p-3 text-right">Títulos</th>
+                                        <th class="p-3 text-right">Bruto Total</th>
+                                        <th class="p-3 text-right">Retención (30%)</th>
+                                        <th class="p-3 text-right">Neto Cobrado</th>
+                                        <th class="p-3 text-right">Yield (YoC/Mkt)</th>
+                                        <th class="p-3 text-center">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dividend-history-rows" class="divide-y divide-slate-800/60 text-xs">
+                                    <!-- Inyección JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NUEVO MÓDULO: Análisis Mensual y Anualizado de Dividendos -->
+            <div class="bg-slate-900 rounded-2xl border border-slate-800 p-5 shadow-lg space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                    <div>
+                        <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
+                            <i data-lucide="calendar-range" class="w-4.5 h-4.5 text-brand-500"></i> Análisis Anual y Mensual de Dividendos Cobrados
+                        </h3>
+                        <p class="text-xs text-slate-400">Distribución exacta y promedio de ingresos mensuales libres de retenciones fiscales.</p>
+                    </div>
+                    <!-- Selector de Año de Consulta -->
+                    <div class="flex items-center gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase px-2">Año:</span>
+                        <select id="div-analysis-year" onchange="renderMonthlyDividendsAnalysis()" class="bg-slate-900 border border-slate-800 rounded-lg px-3 py-1 text-xs text-white font-bold focus:outline-none focus:border-brand-500">
+                            <!-- Inyección dinámica -->
+                        </select>
+                    </div>
+                </div>
+
+                <!-- KPI Cards de Consulta -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-850 flex items-center justify-between shadow-sm">
+                        <div>
+                            <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Total Ingreso Anual Neto</span>
+                            <h4 id="analysis-kpi-annual" class="text-lg font-black text-brand-500">$0.00</h4>
+                            <p class="text-[9px] text-slate-500 mt-0.5">Suma de distribuciones reales netas cobradas en el año</p>
+                        </div>
+                        <div class="p-3 bg-brand-500/10 text-brand-500 rounded-xl">
+                            <i data-lucide="line-chart" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-850 flex items-center justify-between shadow-sm">
+                        <div>
+                            <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Promedio Mensual Neto</span>
+                            <h4 id="analysis-kpi-monthly" class="text-lg font-black text-purple-400">$0.00</h4>
+                            <p class="text-[9px] text-slate-500 mt-0.5">Monto promedio prorrateado mensual (Total / 12)</p>
+                        </div>
+                        <div class="p-3 bg-purple-500/10 text-purple-500 rounded-xl">
+                            <i data-lucide="calculator" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Gráfica de Barras Apiladas Mensual -->
+                    <div class="lg:col-span-1 bg-slate-950/40 p-4 rounded-xl border border-slate-800/60 flex flex-col justify-between">
+                        <div>
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Distribución Mensual Visual</h4>
+                            <p class="text-[10px] text-slate-500 mb-4">Aportación de cada clave de pizarra mes con mes</p>
+                        </div>
+                        <div class="relative h-64 flex items-center justify-center">
+                            <canvas id="chart-monthly-dividends"></canvas>
+                            <div id="fallback-monthly-dividends" class="absolute hidden text-xs text-slate-500 text-center px-4">
+                                No hay datos de flujos de efectivo para graficar en este periodo.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabla de Matriz Mensual -->
+                    <div class="lg:col-span-2 bg-slate-950/40 p-4 rounded-xl border border-slate-800/60 overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Matriz de Cobro Mensual (Neto en MXN)</h4>
+                            <div class="overflow-x-auto rounded-xl border border-slate-800/60">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead id="dividend-monthly-matrix-header">
+                                        <!-- Inyección dinámica de cabeceras -->
+                                    </thead>
+                                    <tbody id="dividend-monthly-matrix-rows" class="divide-y divide-slate-800/40 text-[11px] text-slate-300">
+                                        <!-- Inyección dinámica de filas -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PESTAÑA 5: APORTACIONES Y RETORNO ================= -->
+        <section id="tab-aportaciones" class="space-y-6 tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Formulario de Aportaciones -->
+                <div class="bg-slate-900 rounded-2xl border border-slate-800 p-5 shadow-lg h-fit">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4 flex items-center gap-1.5">
+                        <i data-lucide="plus-circle" class="w-4 h-4 text-brand-500"></i> Registrar Inyección de Capital
+                    </h3>
+                    <form id="cash-form" onsubmit="executeCashContribution(event)" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 mb-1.5 uppercase">Monto</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-slate-500 text-xs">$</span>
+                                    <input type="number" id="cash-amount" min="1" required class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-6 pr-2.5 py-2 text-xs text-white focus:outline-none focus:border-brand-500" placeholder="Ej. 10000">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 mb-1.5 uppercase">Fecha</label>
+                                <input type="date" id="cash-date" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-500">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 mb-1.5 uppercase">Concepto / Comentario</label>
+                            <input type="text" id="cash-concept" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-500" placeholder="Ej. Aportación quincenal GBM">
+                        </div>
+                        <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold py-2.5 rounded-xl transition shadow flex items-center justify-center gap-1.5">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Confirmar Inyección
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Historial de aportaciones realizadas -->
+                <div class="lg:col-span-2 bg-slate-900 rounded-2xl border border-slate-800 p-5 shadow-lg flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4 flex items-center gap-1.5">
+                            <i data-lucide="history" class="w-4 h-4 text-brand-500"></i> Historial de Liquidación de Caja y Efectivo
+                        </h3>
+                        <div class="overflow-x-auto rounded-xl border border-slate-800 max-h-96 overflow-y-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-950 text-[9px] text-slate-400 uppercase tracking-wider font-bold border-b border-slate-800">
+                                        <th class="p-3">Fecha</th>
+                                        <th class="p-3">Concepto / Identificador</th>
+                                        <th class="p-3 text-right">Efectivo</th>
+                                        <th class="p-3 text-center">Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cash-history-rows" class="divide-y divide-slate-800/60 text-xs">
+                                    <!-- Inyección por JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal para Agregar/Crear Nueva Fibra -->
+    <div id="add-fibra-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="w-5 h-5 text-brand-500"></i> Crear Clave de Pizarra (Fibra)
+                </h3>
+                <button onclick="closeAddFibraModal()" class="text-slate-400 hover:text-white transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <form id="add-fibra-form" onsubmit="handleAddFibra(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Ticker / Clave de Pizarra (Ej: FMTY14)</label>
+                    <input type="text" id="new-ticker" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-500 uppercase" placeholder="Ej. FMTY14">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Nombre Descriptivo</label>
+                    <input type="text" id="new-name" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-500" placeholder="Ej. Fibra Monterrey">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Títulos Iniciales</label>
+                        <input type="number" min="0" id="new-quantity" value="0" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Costo Promedio (MXN)</label>
+                        <input type="number" step="0.01" id="new-cost-basis" value="0" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Precio Mercado (MXN)</label>
+                        <input type="number" step="0.01" id="new-current-price" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Meta Objetivo (%)</label>
+                        <input type="number" min="0" max="100" id="new-target" value="25" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-500">
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-800 flex justify-end gap-3">
+                    <button type="button" onclick="closeAddFibraModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl transition">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl transition">Guardar Fibra</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmación Personalizado -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-sm p-6 shadow-2xl">
+            <div class="flex items-center gap-3 text-amber-500 mb-3">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                <h3 class="text-base font-bold text-white" id="confirm-title">Confirmar acción</h3>
+            </div>
+            <p class="text-xs text-slate-300 mb-6" id="confirm-message">¿Estás seguro de que deseas realizar esta operación?</p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-btn-cancel" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl transition">Cancelar</button>
+                <button id="confirm-btn-ok" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-xl transition">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenedor de Toasts -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2"></div>
+
+    <script>
+        // Datos demo por defecto
+        const DEFAULT_FIBRAS = [
+            { id: '1', ticker: 'FMTY14', name: 'Fibra Monterrey', quantity: 2000, costBasis: 11.45, currentPrice: 11.35, targetWeight: 30 },
+            { id: '2', ticker: 'FUNO11', name: 'Fibra Uno', quantity: 1000, costBasis: 29.10, currentPrice: 30.50, targetWeight: 25 },
+            { id: '3', ticker: 'DANHOS13', name: 'Fibra Danhos', quantity: 800, costBasis: 21.80, currentPrice: 21.40, targetWeight: 25 },
+            { id: '4', ticker: 'FIBRAMQ12', name: 'Fibra Macquarie', quantity: 400, costBasis: 31.90, currentPrice: 34.20, targetWeight: 20 }
+        ];
+
+        const DEFAULT_APORTACIONES = [
+            { id: 'a1', date: '01/02/2026', amount: 80000, concept: 'Inversión Inicial de Capital' },
+            { id: 'a2', date: '15/03/2026', amount: 20000, concept: 'Aportación Mensual Adicional' }
+        ];
+
+        const DEFAULT_COMPRAS = [
+            { id: 'c1', date: '01/02/2026', type: 'BUY', ticker: 'FMTY14', quantity: 2000, price: 11.45, cashId: 'a1' },
+            { id: 'c2', date: '02/02/2026', type: 'BUY', ticker: 'FUNO11', quantity: 1000, price: 29.10, cashId: 'a1' },
+            { id: 'c3', date: '03/02/2026', type: 'BUY', ticker: 'DANHOS13', quantity: 800, price: 21.80, cashId: 'a1' },
+            { id: 'c4', date: '04/02/2026', type: 'BUY', ticker: 'FIBRAMQ12', quantity: 400, price: 31.90, cashId: 'a1' }
+        ];
+
+        const DEFAULT_DIVIDENDOS = [
+            {
+                id: 'd1',
+                date: '10/03/2026',
+                ticker: 'FMTY14',
+                quantity: 2000,
+                costBasis: 11.45,
+                currentPrice: 11.35,
+                reimbursementPerTitle: 0.0450,
+                fiscalResultPerTitle: 0.0320,
+                grossTotal: 154,
+                retention: 19.20,
+                netTotal: 134.80,
+                frequency: 'monthly',
+                dyYoC: 8.07,
+                dyMkt: 8.14,
+                applied: false
+            },
+            {
+                id: 'd2',
+                date: '28/03/2026',
+                ticker: 'FUNO11',
+                quantity: 1000,
+                costBasis: 29.10,
+                currentPrice: 30.50,
+                reimbursementPerTitle: 0.4200,
+                fiscalResultPerTitle: 0.1500,
+                grossTotal: 570,
+                retention: 45.00,
+                netTotal: 525.00,
+                frequency: 'quarterly',
+                dyYoC: 7.84,
+                dyMkt: 7.48,
+                applied: false
+            }
+        ];
+
+        // Estado Contable persistido en LocalStorage
+        let state = {
+            fibras: JSON.parse(localStorage.getItem('f_state_fibras')) || [...DEFAULT_FIBRAS],
+            aportaciones: JSON.parse(localStorage.getItem('f_state_aportaciones')) || [...DEFAULT_APORTACIONES],
+            compras: JSON.parse(localStorage.getItem('f_state_compras')) || [...DEFAULT_COMPRAS],
+            dividendos: JSON.parse(localStorage.getItem('f_state_dividendos')) || [...DEFAULT_DIVIDENDOS]
+        };
+
+        let confirmCallback = null;
+        let chartDistribution = null;
+        let chartDividendHistory = null;
+        let chartProjection = null;
+        let chartPortfolioIncome = null;
+        let chartPortfolioDistribution = null;
+        let chartMonthlyDividends = null; // Instancia global de la gráfica de barras apiladas de dividendos por mes
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('confirm-btn-ok').onclick = () => closeCustomConfirm(true);
+            document.getElementById('confirm-btn-cancel').onclick = () => closeCustomConfirm(false);
+            
+            const dateInput = document.getElementById('div-date');
+            if (dateInput) dateInput.value = new Date().toISOString().substring(0, 10);
+
+            const cashDateInput = document.getElementById('cash-date');
+            if (cashDateInput) cashDateInput.value = new Date().toISOString().substring(0, 10);
+
+            lucide.createIcons();
+            renderDashboard();
+        });
+
+        function saveStateToStorage() {
+            localStorage.setItem('f_state_fibras', JSON.stringify(state.fibras));
+            localStorage.setItem('f_state_aportaciones', JSON.stringify(state.aportaciones));
+            localStorage.setItem('f_state_compras', JSON.stringify(state.compras));
+            localStorage.setItem('f_state_dividendos', JSON.stringify(state.dividendos));
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+
+            const tabButtons = ['btn-tab-dashboard', 'btn-tab-portafolio', 'btn-tab-compras', 'btn-tab-dividendos', 'btn-tab-aportaciones'];
+            tabButtons.forEach(btnId => {
+                const el = document.getElementById(btnId);
+                if (btnId === `btn-${tabId}`) {
+                    el.className = "px-4 py-2.5 rounded-lg text-xs font-bold transition flex items-center gap-2 whitespace-nowrap bg-brand-600 text-white shadow-md";
+                } else {
+                    el.className = "px-4 py-2.5 rounded-lg text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-400 hover:text-slate-200 hover:bg-slate-800";
+                }
+            });
+
+            if (tabId === 'tab-dashboard') {
+                renderDashboard();
+            } else if (tabId === 'tab-portafolio') {
+                renderPortfolioActive();
+                renderPortfolioIncomeChart();
+                renderPortfolioDistributionChart();
+            } else if (tabId === 'tab-compras') {
+                renderComprasSection();
+            } else if (tabId === 'tab-dividendos') {
+                renderDividendosSection();
+            } else if (tabId === 'tab-aportaciones') {
+                renderAportacionesSection();
+            }
+        }
+
+        function showCustomConfirm(title, message, onConfirm) {
+            document.getElementById('confirm-title').innerText = title;
+            document.getElementById('confirm-message').innerText = message;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+            confirmCallback = onConfirm;
+        }
+
+        function closeCustomConfirm(confirmed) {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            if (confirmed && confirmCallback) confirmCallback();
+            confirmCallback = null;
+        }
+
+        function openAddFibraModal() { document.getElementById('add-fibra-modal').classList.remove('hidden'); }
+        function closeAddFibraModal() { document.getElementById('add-fibra-modal').classList.add('hidden'); document.getElementById('add-fibra-form').reset(); }
+
+        function promptResetSystem() {
+            showCustomConfirm(
+                '¿Restablecer base de datos?',
+                'Se borrarán de forma definitiva todos los registros locales de compras, ventas y aportaciones.',
+                () => {
+                    state.fibras = JSON.parse(JSON.stringify(DEFAULT_FIBRAS));
+                    state.aportaciones = JSON.parse(JSON.stringify(DEFAULT_APORTACIONES));
+                    state.compras = JSON.parse(JSON.stringify(DEFAULT_COMPRAS));
+                    state.dividendos = JSON.parse(JSON.stringify(DEFAULT_DIVIDENDOS));
+                    saveStateToStorage();
+                    renderDashboard();
+                    showToast('Sistema reestablecido con éxito.', 'success');
+                }
+            );
+        }
+
+        function exportBackupData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", "respaldo_fibras_pro.json");
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+            showToast('Respaldo del sistema descargado.', 'success');
+        }
+
+        function triggerImport() { document.getElementById('import-file-input').click(); }
+        function importBackupData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && Array.isArray(parsed.fibras)) {
+                        state = parsed;
+                        saveStateToStorage();
+                        renderDashboard();
+                        showToast('Base de datos restaurada correctamente.', 'success');
+                    } else {
+                        showToast('Estructura de archivo inválida.', 'error');
+                    }
+                } catch (err) { showToast('Error de procesamiento.', 'error'); }
+            };
+            reader.readAsText(file);
+            event.target.value = "";
+        }
+
+        // Helper para analizar y estructurar de forma confiable fechas con formato DD/MM/YYYY
+        function parseDateDMY(dateStr) {
+            if (!dateStr) return null;
+            const parts = dateStr.split('/');
+            if (parts.length === 3) {
+                const day = parseInt(parts[0], 10);
+                const month = parseInt(parts[1], 10) - 1; // Base index 0
+                const year = parseInt(parts[2], 10);
+                return { day, month, year };
+            }
+            return null;
+        }
+
+        // ================= SECCIÓN 1: DASHBOARD =================
+        function renderDashboard() {
+            const totalCashInjected = state.aportaciones.reduce((sum, a) => sum + a.amount, 0);
+            
+            let totalInvestedCapitalReal = 0;
+            let totalCurrentMarketValue = 0;
+
+            state.fibras.forEach(f => {
+                totalInvestedCapitalReal += (f.quantity * f.costBasis);
+                totalCurrentMarketValue += (f.quantity * f.currentPrice);
+            });
+
+            const totalNetDividends = state.dividendos.reduce((sum, d) => sum + d.netTotal, 0);
+            const marketPlusvalia = totalCurrentMarketValue - totalInvestedCapitalReal;
+            const globalPlusvaliaTotal = marketPlusvalia + totalNetDividends;
+            const globalReturnPct = totalInvestedCapitalReal > 0 ? (globalPlusvaliaTotal / totalInvestedCapitalReal) * 100 : 0;
+
+            document.getElementById('dash-kpi-aportaciones').innerText = formatCurrency(totalCashInjected);
+            document.getElementById('dash-kpi-market-value').innerText = formatCurrency(totalCurrentMarketValue);
+            document.getElementById('dash-kpi-dividends').innerText = formatCurrency(totalNetDividends);
+            document.getElementById('dash-kpi-tax-sub').innerText = `Retenido por casa de bolsa: ${formatCurrency(state.dividendos.reduce((sum, d) => sum + d.retention, 0))}`;
+            
+            const plusvaliaEl = document.getElementById('dash-kpi-total-return');
+            plusvaliaEl.innerText = formatCurrency(globalPlusvaliaTotal);
+            if (globalPlusvaliaTotal >= 0) {
+                plusvaliaEl.className = "text-base sm:text-lg font-extrabold text-brand-500";
+                document.getElementById('dash-kpi-total-return-pct').className = "text-[9px] text-brand-400 mt-1";
+                document.getElementById('dash-kpi-total-return-pct').innerHTML = `<i class="inline w-3 h-3 text-brand-500" data-lucide="trending-up"></i> +${globalReturnPct.toFixed(2)}% de Retorno`;
+            } else {
+                plusvaliaEl.className = "text-base sm:text-lg font-extrabold text-red-500";
+                document.getElementById('dash-kpi-total-return-pct').className = "text-[9px] text-red-400 mt-1";
+                document.getElementById('dash-kpi-total-return-pct').innerHTML = `<i class="inline w-3 h-3 text-red-500" data-lucide="trending-down"></i> ${globalReturnPct.toFixed(2)}% de Retorno`;
+            }
+
+            let calculatedPortfolioDividendAnnual = 0;
+            state.fibras.forEach(f => {
+                const lastDivRecord = state.dividendos.filter(d => d.ticker === f.ticker)[0];
+                const annDivRate = lastDivRecord 
+                    ? (lastDivRecord.reimbursementPerTitle + (lastDivRecord.fiscalResultPerTitle * 0.7)) * (lastDivRecord.frequency === 'monthly' ? 12 : 4)
+                    : 0.80;
+                calculatedPortfolioDividendAnnual += f.quantity * annDivRate;
+            });
+
+            const weightedYoC = totalInvestedCapitalReal > 0 ? (calculatedPortfolioDividendAnnual / totalInvestedCapitalReal) * 100 : 0;
+            document.getElementById('dash-kpi-portfolio-yield').innerText = `${weightedYoC.toFixed(2)}%`;
+
+            renderDistributionChart(totalInvestedCapitalReal);
+            renderDividendHistoryChart();
+            renderProjectionChart();
+            lucide.createIcons();
+        }
+
+        function renderDistributionChart(totalInvested) {
+            const ctx = document.getElementById('chart-distribution').getContext('2d');
+            if (state.fibras.length === 0 || totalInvested === 0) {
+                document.getElementById('fallback-distribution').classList.remove('hidden');
+                if (chartDistribution) chartDistribution.destroy();
+                return;
+            }
+            document.getElementById('fallback-distribution').classList.add('hidden');
+
+            const labels = state.fibras.map(f => f.ticker);
+            const dataValues = state.fibras.map(f => f.quantity * f.costBasis);
+
+            if (chartDistribution) chartDistribution.destroy();
+            chartDistribution = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: dataValues,
+                        backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4'],
+                        borderWidth: 2,
+                        borderColor: '#0f172a'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 9 } } },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.label}: ${formatCurrency(context.raw)} (${((context.raw / totalInvested) * 100).toFixed(1)}%)`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+
+        function renderDividendHistoryChart() {
+            const ctx = document.getElementById('chart-dividend-history').getContext('2d');
+            if (state.dividendos.length === 0) {
+                document.getElementById('fallback-dividend-history').classList.remove('hidden');
+                if (chartDividendHistory) chartDividendHistory.destroy();
+                return;
+            }
+            document.getElementById('fallback-dividend-history').classList.add('hidden');
+
+            const dividendosAgrupados = {};
+            state.dividendos.forEach(d => {
+                const dateObj = parseDateDMY(d.date);
+                if (dateObj) {
+                    const monthStr = (dateObj.month + 1).toString().padStart(2, '0');
+                    const dateKey = `${monthStr}/${dateObj.year}`;
+                    dividendosAgrupados[dateKey] = (dividendosAgrupados[dateKey] || 0) + d.netTotal;
+                }
+            });
+
+            const labels = Object.keys(dividendosAgrupados).reverse();
+            const dataValues = Object.values(dividendosAgrupados).reverse();
+
+            if (chartDividendHistory) chartDividendHistory.destroy();
+            chartDividendHistory = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{ label: 'Neto (MXN)', data: dataValues, backgroundColor: '#10b981', borderRadius: 6 }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 9 } } },
+                        y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 9 } } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function renderProjectionChart() {
+            const ctx = document.getElementById('chart-projection').getContext('2d');
+            const monthlyAdd = parseFloat(document.getElementById('proj-monthly-add').value) || 0;
+            const reinvest = document.getElementById('proj-reinvest').checked;
+
+            let totalInvested = state.fibras.reduce((sum, f) => sum + (f.quantity * f.costBasis), 0);
+            let annualDivs = 0;
+            
+            state.fibras.forEach(f => {
+                const lastDiv = state.dividendos.filter(d => d.ticker === f.ticker)[0];
+                const rate = lastDiv ? (lastDiv.reimbursementPerTitle + (lastDiv.fiscalResultPerTitle * 0.7)) * (lastDiv.frequency === 'monthly' ? 12 : 4) : 0.80;
+                annualDivs += f.quantity * rate;
+            });
+
+            const yieldRate = totalInvested > 0 ? (annualDivs / totalInvested) : 0.08;
+            let currentVal = totalInvested > 0 ? totalInvested : 10000;
+            let projectionData = [currentVal];
+            let years = Array.from({length: 11}, (_, i) => `Año ${i}`);
+
+            for (let i = 1; i <= 10; i++) {
+                currentVal += (monthlyAdd * 12) + (currentVal * 0.03);
+                if (reinvest) currentVal += (currentVal * yieldRate);
+                projectionData.push(Math.round(currentVal));
+            }
+
+            document.getElementById('proj-total-end').innerText = `Año 10: ${formatCurrency(projectionData[10])}`;
+
+            if (chartProjection) chartProjection.destroy();
+            chartProjection = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: years,
+                    datasets: [{ data: projectionData, borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.1)', fill: true, tension: 0.3, pointRadius: 2 }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 8 } } },
+                        y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 8 } } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function updateProjectionChart() { renderProjectionChart(); }
+
+        // ================= SECCIÓN 2: PORTAFOLIO ACTIVO =================
+        function renderPortfolioActive() {
+            const container = document.getElementById('portfolio-list');
+            container.innerHTML = '';
+
+            if (state.fibras.length === 0) {
+                container.innerHTML = `<div class="p-8 text-center text-slate-500"><p class="text-sm">Tu portafolio está vacío.</p></div>`;
+                return;
+            }
+
+            state.fibras.forEach(f => {
+                const lastDiv = state.dividendos.filter(d => d.ticker === f.ticker)[0];
+                const multiplier = lastDiv ? (lastDiv.frequency === 'monthly' ? 12 : 4) : 4;
+                const netRate = lastDiv ? (lastDiv.reimbursementPerTitle + (lastDiv.fiscalResultPerTitle * 0.70)) : 0.176;
+                const annualNetPayoutPerTitle = netRate * multiplier;
+                const annualNetPayout = f.quantity * annualNetPayoutPerTitle;
+
+                const yoc = f.costBasis > 0 ? (annualNetPayoutPerTitle / f.costBasis) * 100 : 0;
+                const mktYield = f.currentPrice > 0 ? (annualNetPayoutPerTitle / f.currentPrice) * 100 : 0;
+
+                // Información detallada de la fuente contable para fundamentar el YoC individual
+                const divSourceInfo = lastDiv 
+                    ? `Último pago del ${lastDiv.date} ($${annualNetPayoutPerTitle.toFixed(4)} netos anualizados por título)`
+                    : `Estimación por defecto ($${annualNetPayoutPerTitle.toFixed(4)} netos anualizados por título)`;
+
+                const card = `
+                    <div class="pt-6 first:pt-0 pb-4">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                            <div class="flex items-center gap-3">
+                                <div class="bg-slate-950 border border-slate-800 px-3.5 py-2 rounded-xl text-center min-w-[80px]">
+                                    <span class="block text-xs font-bold text-white uppercase">${f.ticker}</span>
+                                    <span id="card-yoc-display-${f.id}" class="block text-[9px] text-brand-500 font-bold mt-0.5" title="Yield on Cost basado en dividendo real histórico">YoC: ${yoc.toFixed(2)}%</span>
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-bold text-white leading-tight">${f.name}</h3>
+                                    <div class="flex flex-col gap-0.5 mt-1.5 text-[10px] text-slate-400">
+                                        <div class="flex items-center gap-3">
+                                            <span>Precio Mkt: <strong class="text-slate-300">${formatCurrency(f.currentPrice)}</strong></span>
+                                            <span>DY Mkt: <strong id="card-mkt-display-${f.id}" class="text-slate-300">${mktYield.toFixed(2)}%</strong></span>
+                                        </div>
+                                        <span class="text-[9px] text-slate-500 italic font-mono">${divSourceInfo}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-3 bg-slate-950/60 p-3 rounded-xl border border-slate-800 md:min-w-[340px] text-center md:text-right">
+                                <div>
+                                    <span class="block text-[9px] text-slate-500 uppercase font-semibold">Títulos</span>
+                                    <span id="card-qty-display-${f.id}" class="block text-xs font-bold text-white mt-0.5">${f.quantity.toLocaleString('es-MX')}</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[9px] text-slate-500 uppercase font-semibold">Inversión Costo</span>
+                                    <span id="card-invested-display-${f.id}" class="block text-xs font-bold text-white mt-0.5">${formatCurrency(f.quantity * f.costBasis)}</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[9px] text-slate-500 uppercase font-semibold">Dividendo Neto Anual</span>
+                                    <span id="card-dividend-display-${f.id}" class="block text-xs font-bold text-brand-500 mt-0.5">+${formatCurrency(annualNetPayout)}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-slate-900/40 p-4 rounded-xl border border-slate-800/60">
+                            <div class="md:col-span-3 flex items-center justify-between gap-2">
+                                <label class="text-[10px] font-bold text-slate-400 uppercase">Costo Promedio</label>
+                                <div class="relative w-24">
+                                    <span class="absolute inset-y-0 left-0 pl-2 flex items-center text-slate-500 text-xs">$</span>
+                                    <input type="number" step="0.01" id="input-cost-${f.id}" value="${f.costBasis}" oninput="updatePortfolioProperty('${f.id}', 'costBasis', this.value)" class="w-full bg-slate-950 border border-slate-800 rounded px-2 pl-5 py-1 text-xs text-white text-right font-semibold focus:outline-none">
+                                </div>
+                            </div>
+                            <div class="md:col-span-6 flex items-center gap-3">
+                                <span class="text-[9px] text-slate-500">0</span>
+                                <input type="range" id="slider-qty-${f.id}" min="0" max="${Math.max(10000, f.quantity * 2)}" step="10" value="${f.quantity}" oninput="updatePortfolioProperty('${f.id}', 'quantity', this.value)" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                                <span class="text-[9px] text-slate-500">${(Math.max(10000, f.quantity * 2)).toLocaleString('es-MX')}</span>
+                            </div>
+                            <div class="md:col-span-3 flex items-center justify-between gap-2">
+                                <label class="text-[10px] font-bold text-slate-400 uppercase">Títulos</label>
+                                <input type="number" id="input-qty-${f.id}" min="0" value="${f.quantity}" oninput="updatePortfolioProperty('${f.id}', 'quantity', this.value)" class="w-24 bg-slate-950 border border-slate-800 rounded px-2.5 py-1 text-xs text-center text-white font-semibold">
+                            </div>
+                        </div>
+                        <div class="flex justify-end gap-3 mt-2 text-[11px]">
+                            <button onclick="deleteFibra('${f.id}')" class="text-red-400 hover:text-red-300 flex items-center gap-1.5 px-2.5 py-1 hover:bg-red-500/10 rounded-md transition"><i data-lucide="trash" class="w-3.5 h-3.5"></i> Eliminar</button>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', card);
+            });
+            lucide.createIcons();
+        }
+
+        function renderPortfolioIncomeChart() {
+            const ctx = document.getElementById('chart-portfolio-income');
+            if (!ctx) return;
+
+            let totalIncome = 0;
+            const labels = [];
+            const dataValues = [];
+
+            state.fibras.forEach(f => {
+                const lastDiv = state.dividendos.filter(d => d.ticker === f.ticker)[0];
+                const multiplier = lastDiv ? (lastDiv.frequency === 'monthly' ? 12 : 4) : 4;
+                const netRate = lastDiv ? (lastDiv.reimbursementPerTitle + (lastDiv.fiscalResultPerTitle * 0.70)) : 0.176;
+                const annualPayout = f.quantity * netRate * multiplier;
+
+                if (annualPayout > 0) {
+                    labels.push(f.ticker);
+                    dataValues.push(annualPayout);
+                    totalIncome += annualPayout;
+                }
+            });
+
+            document.getElementById('sim-net-annual-total').innerText = formatCurrency(totalIncome);
+            document.getElementById('sim-net-monthly-total').innerText = formatCurrency(totalIncome / 12);
+
+            if (chartPortfolioIncome) {
+                chartPortfolioIncome.data.labels = labels;
+                chartPortfolioIncome.data.datasets[0].data = dataValues;
+                chartPortfolioIncome.update();
+            } else {
+                chartPortfolioIncome = new Chart(ctx.getContext('2d'), {
+                    type: 'bar',
+                    data: { labels, datasets: [{ data: dataValues, backgroundColor: '#10b981', borderRadius: 6 }] },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                });
+            }
+        }
+
+        // Gráfica de Distribución de Capital Invertido para la Pestaña de Portafolio
+        function renderPortfolioDistributionChart() {
+            const ctx = document.getElementById('chart-portfolio-distribution');
+            if (!ctx) return;
+
+            let totalInvested = 0;
+            state.fibras.forEach(f => {
+                totalInvested += f.quantity * f.costBasis;
+            });
+
+            const fallback = document.getElementById('fallback-portfolio-distribution');
+            if (state.fibras.length === 0 || totalInvested === 0) {
+                if (fallback) fallback.classList.remove('hidden');
+                if (chartPortfolioDistribution) {
+                    chartPortfolioDistribution.destroy();
+                    chartPortfolioDistribution = null;
+                }
+                return;
+            }
+            if (fallback) fallback.classList.add('hidden');
+
+            const labels = state.fibras.map(f => f.ticker);
+            const dataValues = state.fibras.map(f => f.quantity * f.costBasis);
+
+            if (chartPortfolioDistribution) {
+                chartPortfolioDistribution.data.labels = labels;
+                chartPortfolioDistribution.data.datasets[0].data = dataValues;
+                chartPortfolioDistribution.update();
+            } else {
+                chartPortfolioDistribution = new Chart(ctx.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: dataValues,
+                            backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4'],
+                            borderWidth: 2,
+                            borderColor: '#0f172a'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 9 } } },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const val = context.raw;
+                                        const pct = ((val / totalInvested) * 100).toFixed(1);
+                                        return ` ${context.label}: ${formatCurrency(val)} (${pct}%)`;
+                                    }
+                                }
+                            }
+                        },
+                        cutout: '65%'
+                    }
+                });
+            }
+        }
+
+        function updatePortfolioProperty(id, property, value) {
+            const idx = state.fibras.findIndex(f => f.id === id);
+            if (idx === -1) return;
+            let val = parseFloat(value) || 0;
+            if (property === 'quantity') val = Math.floor(val);
+            state.fibras[idx][property] = Math.max(0, val);
+            saveStateToStorage();
+
+            if (property === 'quantity') {
+                document.getElementById(`input-qty-${id}`).value = val;
+                document.getElementById(`slider-qty-${id}`).value = val;
+                document.getElementById(`card-qty-display-${id}`).innerText = val.toLocaleString('es-MX');
+            }
+            recalculateDashboardKPIsOnly();
+        }
+
+        function recalculateDashboardKPIsOnly() {
+            let totalInvested = 0; let totalMarket = 0;
+            state.fibras.forEach(f => { totalInvested += f.quantity * f.costBasis; totalMarket += f.quantity * f.currentPrice; });
+            document.getElementById('dash-kpi-market-value').innerText = formatCurrency(totalMarket);
+            document.getElementById('dash-kpi-total-return').innerText = formatCurrency((totalMarket - totalInvested) + state.dividendos.reduce((sum, d) => sum + d.netTotal, 0));
+            document.getElementById('dash-kpi-aportaciones').innerText = formatCurrency(state.aportaciones.reduce((sum, a) => sum + a.amount, 0));
+            renderPortfolioIncomeChart();
+            renderPortfolioDistributionChart();
+        }
+
+        function deleteFibra(id) {
+            showCustomConfirm('Eliminar Clave', '¿Deseas quitar esta fibra del listado?', () => {
+                state.fibras = state.fibras.filter(x => x.id !== id);
+                saveStateToStorage(); renderPortfolioActive(); renderPortfolioIncomeChart(); renderPortfolioDistributionChart();
+            });
+        }
+
+        function handleAddFibra(event) {
+            event.preventDefault();
+            const ticker = document.getElementById('new-ticker').value.toUpperCase().trim();
+            const name = document.getElementById('new-name').value.trim();
+            const quantity = parseInt(document.getElementById('new-quantity').value) || 0;
+            const costBasis = parseFloat(document.getElementById('new-cost-basis').value) || 0;
+            const currentPrice = parseFloat(document.getElementById('new-current-price').value) || 0;
+            state.fibras.push({ id: Date.now().toString(), ticker, name, quantity, costBasis, currentPrice });
+            saveStateToStorage(); renderPortfolioActive(); renderPortfolioIncomeChart(); renderPortfolioDistributionChart(); closeAddFibraModal();
+        }
+
+        // ================= SECCIÓN 3: REGISTRO DE COMPRAS/VENTAS =================
+        function renderComprasSection() {
+            renderPurchaseSelect();
+            const tbody = document.getElementById('compras-history-rows');
+            tbody.innerHTML = '';
+
+            if (state.compras.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-500 text-xs">No hay operaciones registradas.</td></tr>`;
+                return;
+            }
+
+            state.compras.forEach(c => {
+                const totalCost = c.quantity * c.price;
+                const badge = c.type === 'BUY' 
+                    ? `<span class="bg-brand-500/10 text-brand-400 text-[10px] px-2 py-0.5 rounded-full font-bold border border-brand-500/20">COMPRA</span>`
+                    : `<span class="bg-red-500/10 text-red-400 text-[10px] px-2 py-0.5 rounded-full font-bold border border-red-500/20">VENTA</span>`;
+                
+                tbody.insertAdjacentHTML('beforeend', `
+                    <tr class="hover:bg-slate-900/60 transition text-slate-300">
+                        <td class="p-3 text-slate-400 font-semibold text-[11px]">${c.date}</td>
+                        <td class="p-3 text-center">${badge}</td>
+                        <td class="p-3 font-bold text-white uppercase">${c.ticker}</td>
+                        <td class="p-3 text-right font-semibold">${c.quantity.toLocaleString('es-MX')}</td>
+                        <td class="p-3 text-right">${formatCurrency(c.price)}</td>
+                        <td class="p-3 text-right font-extrabold ${c.type === 'BUY' ? 'text-brand-400' : 'text-red-400'}">${formatCurrency(totalCost)}</td>
+                        <td class="p-3 text-center">
+                            <button onclick="undoTransaction('${c.id}')" class="text-slate-400 hover:text-white text-[10px] bg-slate-800 px-2.5 py-1.5 rounded-lg transition hover:bg-red-500/10 hover:text-red-400">
+                                Deshacer
+                            </button>
+                        </td>
+                    </tr>
+                `);
+            });
+        }
+
+        function renderPurchaseSelect() {
+            const select = document.getElementById('purchase-fibra-select');
+            select.innerHTML = '';
+            state.fibras.forEach(f => {
+                select.insertAdjacentHTML('beforeend', `<option value="${f.id}">${f.ticker} - ${f.name}</option>`);
+            });
+        }
+
+        // Ejecutar Operación de Compra o Venta Sincronizada con Efectivo de Sección 5
+        function executeTransaction(event) {
+            event.preventDefault();
+            const type = document.getElementById('trans-type').value;
+            const select = document.getElementById('purchase-fibra-select');
+            const qtyInput = document.getElementById('purchase-quantity');
+            const priceInput = document.getElementById('purchase-price');
+
+            const quantity = parseInt(qtyInput.value);
+            const price = parseFloat(priceInput.value);
+            const f = state.fibras.find(x => x.id === select.value);
+            if (!f) return;
+
+            const totalAmount = quantity * price;
+            const cashId = (type === 'BUY' ? 'w-' : 's-') + Date.now();
+
+            if (type === 'BUY') {
+                // Contabilidad de Compra: Recalcular Costo Promedio Ponderado e inyectar títulos
+                const currentCost = f.quantity * f.costBasis;
+                const finalQty = f.quantity + quantity;
+                f.costBasis = finalQty > 0 ? parseFloat(((currentCost + totalAmount) / finalQty).toFixed(4)) : 0;
+                f.quantity = finalQty;
+
+                // Afectar Caja de Efectivo en Sección 5 (Descontar capital)
+                state.aportaciones.push({
+                    id: cashId,
+                    date: new Date().toLocaleDateString('es-MX'),
+                    amount: -totalAmount,
+                    concept: `Liquidación: Compra de ${quantity} certificados de ${f.ticker}`
+                });
+                showToast(`Compra procesada. Se descontaron ${formatCurrency(totalAmount)} de tu efectivo libre.`, 'success');
+
+            } else if (type === 'SELL') {
+                // Contabilidad de Venta: Disminuye certificados pero NO altera el costo promedio histórico
+                if (f.quantity < quantity) {
+                    showToast(`No tienes suficientes títulos para liquidar la orden. Títulos disponibles: ${f.quantity}`, 'error');
+                    return;
+                }
+                f.quantity -= quantity;
+
+                // Afectar Caja de Efectivo en Sección 5 (Sumar capital obtenido por venta)
+                state.aportaciones.push({
+                    id: cashId,
+                    date: new Date().toLocaleDateString('es-MX'),
+                    amount: totalAmount,
+                    concept: `Liquidación: Venta de ${quantity} certificados de ${f.ticker}`
+                });
+                showToast(`Venta procesada. Se sumaron ${formatCurrency(totalAmount)} a tu efectivo libre.`, 'success');
+            }
+
+            // Guardar en la bitácora de transacciones de la sección 3
+            state.compras.unshift({
+                id: 'tx-' + Date.now(),
+                date: new Date().toLocaleDateString('es-MX'),
+                type,
+                ticker: f.ticker,
+                quantity,
+                price,
+                cashId: cashId
+            });
+
+            saveStateToStorage();
+            renderComprasSection();
+            qtyInput.value = ''; priceInput.value = '';
+        }
+
+        // Eliminar movimiento de la bitácora y restaurar de forma exacta títulos y balance de efectivo
+        function undoTransaction(id) {
+            const idx = state.compras.findIndex(c => c.id === id);
+            if (idx === -1) return;
+            const tx = state.compras[idx];
+
+            showCustomConfirm(
+                'Eliminar Movimiento', 
+                `¿Deseas revertir esta transacción de ${tx.type === 'BUY' ? 'compra' : 'venta'} de ${tx.ticker}? Se recalculará tu portafolio y se reintegrará el efectivo correspondiente automáticamente.`, 
+                () => {
+                    const f = state.fibras.find(x => x.ticker === tx.ticker);
+                    
+                    if (f) {
+                        if (tx.type === 'BUY') {
+                            // Revertir compra implica restar títulos y recalcular el costo promedio previo
+                            const originalQty = f.quantity - tx.quantity;
+                            if (originalQty < 0) {
+                                {
+                                    showToast(`No se puede deshacer: Tus títulos actuales de ${f.ticker} (${f.quantity}) son menores que los comprados.`, 'error');
+                                    return;
+                                }
+                            }
+                            const currentCost = f.quantity * f.costBasis;
+                            const purchaseCost = tx.quantity * tx.price;
+                            f.costBasis = originalQty > 0 ? parseFloat(((currentCost - purchaseCost) / originalQty).toFixed(4)) : 0;
+                            f.quantity = originalQty;
+                        } else {
+                            // Revertir venta implica regresar los títulos (el costo promedio no se altera por venta)
+                            f.quantity += tx.quantity;
+                        }
+                    }
+
+                    // Revertir automáticamente la afectación en efectivo (Sección 5)
+                    if (tx.cashId) {
+                        state.aportaciones = state.aportaciones.filter(a => a.id !== tx.cashId);
+                    }
+
+                    state.compras.splice(idx, 1);
+                    saveStateToStorage();
+                    renderComprasSection();
+                    showToast('Transacción revertida y efectivo balanceado con éxito.', 'success');
+                }
+            );
+        }
+
+        // ================= SECCIÓN 4: CONTROL DE DIVIDENDOS =================
+        function renderDividendosSection() {
+            renderDividendSelect();
+            syncDividendFormFields();
+            const tbody = document.getElementById('dividend-history-rows');
+            tbody.innerHTML = '';
+
+            if (state.dividendos.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-500 text-xs">No hay dividendos registrados.</td></tr>`;
+                renderMonthlyDividendsAnalysis(); // También limpia la matriz anualizada
+                return;
+            }
+
+            state.dividendos.forEach(d => {
+                const aplicadoText = d.applied 
+                    ? `<span class="bg-brand-500/10 text-brand-400 text-[9px] px-2 py-0.5 rounded border border-brand-500/20 font-bold">YoC Ajustado</span>`
+                    : `<button onclick="applyCostBasisReduction('${d.id}')" class="text-[9px] bg-amber-500/10 hover:bg-amber-500 text-amber-400 hover:text-slate-950 font-bold px-2 py-1 rounded border border-amber-500/20 transition flex items-center gap-1"><i data-lucide="scissors" class="w-2.5 h-2.5"></i> Ajustar Costo</button>`;
+
+                tbody.insertAdjacentHTML('beforeend', `
+                    <tr class="hover:bg-slate-900/60 transition text-slate-300">
+                        <td class="p-3">
+                            <span class="block font-bold text-white uppercase">${d.ticker}</span>
+                            <span class="text-[10px] text-slate-500">${d.date}</span>
+                        </td>
+                        <td class="p-3 text-right font-medium">${d.quantity.toLocaleString('es-MX')}</td>
+                        <td class="p-3 text-right">${formatCurrency(d.grossTotal)}</td>
+                        <td class="p-3 text-right text-red-400">-${formatCurrency(d.retention)}</td>
+                        <td class="p-3 text-right font-extrabold text-brand-500">${formatCurrency(d.netTotal)}</td>
+                        <td class="p-3 text-right text-[10px]">
+                            <span class="block text-slate-400">Cost: <strong>${d.dyYoC.toFixed(2)}%</strong></span>
+                        </td>
+                        <td class="p-3 text-center">
+                            <div class="flex flex-col gap-1 items-center justify-center">
+                                ${aplicadoText}
+                                <button onclick="deleteDividendRecord('${d.id}')" class="text-[9px] text-red-400 hover:text-red-300 font-semibold flex items-center gap-0.5 mt-0.5" title="Eliminar este dividendo de la bitácora">
+                                    <i data-lucide="trash" class="w-2.5 h-2.5"></i> Eliminar
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `);
+            });
+            lucide.createIcons();
+            renderMonthlyDividendsAnalysis(); // Sincroniza dinámicamente la matriz de cobros y el gráfico
+        }
+
+        function deleteDividendRecord(id) {
+            showCustomConfirm('Eliminar Registro de Dividendo', '¿Deseas quitar esta distribución de tu bitácora contable? Nota: Si ya habías ajustado el costo promedio, este no regresará automáticamente a su valor previo.', () => {
+                state.dividendos = state.dividendos.filter(d => d.id !== id);
+                saveStateToStorage();
+                renderDividendosSection();
+                showToast('Registro de dividendo eliminado con éxito.', 'success');
+            });
+        }
+
+        function renderDividendSelect() {
+            const select = document.getElementById('div-fibra-select');
+            select.innerHTML = '';
+            state.fibras.forEach(f => { select.insertAdjacentHTML('beforeend', `<option value="${f.id}">${f.ticker} - ${f.name}</option>`); });
+        }
+
+        function syncDividendFormFields() {
+            const f = state.fibras.find(x => x.id === document.getElementById('div-fibra-select').value);
+            if (f) {
+                document.getElementById('div-quantity').value = f.quantity;
+                document.getElementById('div-cost-basis').value = f.costBasis;
+                document.getElementById('div-market-price').value = f.currentPrice;
+            }
+        }
+
+        function executeDividend(event) {
+            event.preventDefault();
+            const f = state.fibras.find(x => x.id === document.getElementById('div-fibra-select').value);
+            if (!f) return;
+
+            const quantity = parseInt(document.getElementById('div-quantity').value);
+            const costBasis = parseFloat(document.getElementById('div-cost-basis').value);
+            const marketPrice = parseFloat(document.getElementById('div-market-price').value);
+            const reimbursementPerTitle = parseFloat(document.getElementById('div-reimbursement').value) || 0;
+            const fiscalResultPerTitle = parseFloat(document.getElementById('div-fiscal-result').value) || 0;
+            const frequency = document.getElementById('div-frequency').value;
+            const dateInput = document.getElementById('div-date').value;
+
+            let formattedDate = new Date().toLocaleDateString('es-MX');
+            if (dateInput) { const parts = dateInput.split('-'); if (parts.length === 3) formattedDate = `${parts[2]}/${parts[1]}/${parts[0]}`; }
+
+            const grossReimbursement = quantity * reimbursementPerTitle;
+            const grossFiscal = quantity * fiscalResultPerTitle;
+            const grossTotal = grossReimbursement + grossFiscal;
+            const retention = grossFiscal * 0.30;
+            const netTotal = grossTotal - retention;
+
+            const multiplier = frequency === 'monthly' ? 12 : 4;
+            const annualPaymentNetPerTitle = (reimbursementPerTitle + (fiscalResultPerTitle * 0.70)) * multiplier;
+
+            state.dividendos.unshift({
+                id: 'd-' + Date.now(), date: formattedDate, ticker: f.ticker, quantity, costBasis, currentPrice: marketPrice,
+                reimbursementPerTitle, fiscalResultPerTitle, grossTotal, retention, netTotal, frequency,
+                dyYoC: costBasis > 0 ? (annualPaymentNetPerTitle / costBasis) * 100 : 0,
+                dyMkt: marketPrice > 0 ? (annualPaymentNetPerTitle / marketPrice) * 100 : 0, applied: false
+            });
+
+            saveStateToStorage(); renderDividendosSection();
+            document.getElementById('div-reimbursement').value = '0'; document.getElementById('div-fiscal-result').value = '0';
+            showToast('Dividendo fiscal guardado correctamente.', 'success');
+        }
+
+        function applyCostBasisReduction(divId) {
+            const div = state.dividendos.find(d => d.id === divId);
+            const f = state.fibras.find(x => x.ticker === div.ticker);
+            if (!f) return;
+
+            showCustomConfirm('Ajustar Costo', `¿Reducir costo promedio de ${f.ticker} de $${f.costBasis} a $${Math.max(0, f.costBasis - div.reimbursementPerTitle).toFixed(4)} por reembolso exento?`, () => {
+                f.costBasis = parseFloat(Math.max(0, f.costBasis - div.reimbursementPerTitle).toFixed(4));
+                div.applied = true; saveStateToStorage(); renderDividendosSection();
+                showToast(`Costo promedio de ${f.ticker} ajustado.`, 'success');
+            });
+        }
+
+        // LÓGICA DEL NUEVO MÓDULO: Análisis Mensual de Distribución y Proyecciones por Fibra (Meses en eje Y, Fibras en eje X)
+        function renderMonthlyDividendsAnalysis() {
+            const yearSelect = document.getElementById('div-analysis-year');
+            if (!yearSelect) return;
+
+            // 1. Extraer los años únicos existentes en las distribuciones para poblar el selector
+            const yearsSet = new Set();
+            state.dividendos.forEach(d => {
+                const dateObj = parseDateDMY(d.date);
+                if (dateObj) {
+                    yearsSet.add(dateObj.year.toString());
+                }
+            });
+            const currentYearStr = new Date().getFullYear().toString();
+            yearsSet.add(currentYearStr);
+            const sortedYears = Array.from(yearsSet).sort((a, b) => b - a);
+
+            const prevSelectedValue = yearSelect.value;
+            yearSelect.innerHTML = '';
+            sortedYears.forEach(y => {
+                yearSelect.insertAdjacentHTML('beforeend', `<option value="${y}">${y}</option>`);
+            });
+
+            if (prevSelectedValue && sortedYears.includes(prevSelectedValue)) {
+                yearSelect.value = prevSelectedValue;
+            } else {
+                yearSelect.value = sortedYears[0] || currentYearStr;
+            }
+
+            const selectedYear = yearSelect.value;
+
+            // 2. Filtrar distribuciones de dividendos para el año seleccionado
+            const filteredDivs = state.dividendos.filter(d => {
+                const dateObj = parseDateDMY(d.date);
+                return dateObj && dateObj.year.toString() === selectedYear;
+            });
+
+            // 3. Reunir el set total de fibras activas o históricas con dividendos en ese año
+            const tickersSet = new Set();
+            state.fibras.forEach(f => tickersSet.add(f.ticker));
+            filteredDivs.forEach(d => tickersSet.add(d.ticker));
+            const activeTickers = Array.from(tickersSet).sort();
+
+            // Filtrar activeTickers para mostrar solo las que tienen tenencia actual OR tienen algún dividendo en este año
+            const displayTickers = activeTickers.filter(ticker => {
+                const hasCurrentHoldings = state.fibras.some(f => f.ticker === ticker && f.quantity > 0);
+                const hasDividendsInSelectedYear = filteredDivs.some(d => d.ticker === ticker && d.netTotal > 0);
+                return hasCurrentHoldings || hasDividendsInSelectedYear;
+            });
+
+            // 4. Inicializar matriz de datos de doble entrada [ticker][mes_idx]
+            const matrix = {};
+            displayTickers.forEach(ticker => {
+                matrix[ticker] = Array(12).fill(0);
+            });
+
+            // Llenar matriz con montos netos cobrados
+            filteredDivs.forEach(d => {
+                const dateObj = parseDateDMY(d.date);
+                if (dateObj && dateObj.month >= 0 && dateObj.month < 12 && matrix[d.ticker]) {
+                    matrix[d.ticker][dateObj.month] += d.netTotal;
+                }
+            });
+
+            // 5. Inyectar Encabezados dinámicamente en el thead (Fibras en eje X)
+            const thead = document.getElementById('dividend-monthly-matrix-header');
+            thead.innerHTML = '';
+            
+            let headerHtml = `
+                <tr class="bg-slate-950 text-[9px] text-slate-400 uppercase tracking-wider font-bold border-b border-slate-800">
+                    <th class="p-2.5">Mes</th>
+            `;
+            displayTickers.forEach(ticker => {
+                headerHtml += `<th class="p-2 text-right">${ticker}</th>`;
+            });
+            headerHtml += `
+                    <th class="p-2 text-right font-extrabold text-brand-400 bg-brand-500/5 border-l border-slate-800/40">Total Mensual</th>
+                </tr>
+            `;
+            thead.innerHTML = headerHtml;
+
+            // 6. Inyectar datos en la tabla (Matriz) - Meses en eje Y
+            const matrixTbody = document.getElementById('dividend-monthly-matrix-rows');
+            matrixTbody.innerHTML = '';
+
+            const monthNames = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+            const fiberTotals = {}; // Para calcular totales por columna (Fibra)
+            displayTickers.forEach(ticker => { fiberTotals[ticker] = 0; });
+            let annualGrandTotal = 0;
+
+            monthNames.forEach((monthName, mIdx) => {
+                let rowHtml = `
+                    <tr class="hover:bg-slate-900/40 transition">
+                        <td class="p-2.5 font-bold text-white border-r border-slate-800/40">${monthName}</td>
+                `;
+
+                let monthlySum = 0;
+                displayTickers.forEach(ticker => {
+                    const val = matrix[ticker][mIdx];
+                    monthlySum += val;
+                    fiberTotals[ticker] += val;
+                    rowHtml += `
+                        <td class="p-2 text-right ${val > 0 ? 'text-brand-400 font-semibold' : 'text-slate-600'}">
+                            ${val > 0 ? formatCurrencyMatrix(val) : '-'}
+                        </td>
+                    `;
+                });
+
+                annualGrandTotal += monthlySum;
+
+                rowHtml += `
+                    <td class="p-2 text-right font-extrabold text-brand-400 bg-brand-500/5 border-l border-slate-800/40">${formatCurrencyMatrix(monthlySum)}</td>
+                </tr>
+                `;
+                matrixTbody.insertAdjacentHTML('beforeend', rowHtml);
+            });
+
+            // 7. Insertar filas de totales y promedios consolidados generales en el footer
+            // Fila de TOTAL ANUAL por columna
+            let footerTotalHtml = `
+                <tr class="bg-slate-950 font-bold border-t border-slate-800 text-white">
+                    <td class="p-2.5 uppercase text-slate-400 text-[10px] border-r border-slate-800/40">Total Anual</td>
+            `;
+            displayTickers.forEach(ticker => {
+                const total = fiberTotals[ticker];
+                footerTotalHtml += `
+                    <td class="p-2 text-right text-brand-400 text-[10px] ${total > 0 ? 'font-black' : ''}">
+                        ${total > 0 ? formatCurrencyMatrix(total) : '-'}
+                    </td>
+                `;
+            });
+            footerTotalHtml += `
+                <td class="p-2 text-right text-brand-500 bg-brand-500/10 text-[10px] font-black border-l border-slate-800/40">${formatCurrencyMatrix(annualGrandTotal)}</td>
+            </tr>
+            `;
+            matrixTbody.insertAdjacentHTML('beforeend', footerTotalHtml);
+
+            // Fila de PROMEDIO MENSUAL por columna (Total / 12)
+            let footerAvgHtml = `
+                <tr class="bg-slate-950 font-bold text-white">
+                    <td class="p-2.5 uppercase text-purple-400 text-[10px] border-r border-slate-800/40">Prom. Mensual</td>
+            `;
+            displayTickers.forEach(ticker => {
+                const total = fiberTotals[ticker];
+                const avg = total / 12;
+                footerAvgHtml += `
+                    <td class="p-2 text-right text-purple-300 text-[10px] ${avg > 0 ? 'font-bold' : ''}">
+                        ${avg > 0 ? formatCurrencyMatrix(avg) : '-'}
+                    </td>
+                `;
+            });
+            const monthlyGrandAvg = annualGrandTotal / 12;
+            footerAvgHtml += `
+                <td class="p-2 text-right text-purple-400 bg-purple-500/10 text-[10px] font-black border-l border-slate-800/40">${formatCurrencyMatrix(monthlyGrandAvg)}</td>
+            </tr>
+            `;
+            matrixTbody.insertAdjacentHTML('beforeend', footerAvgHtml);
+
+            // 8. Actualizar KPIs del Módulo
+            document.getElementById('analysis-kpi-annual').innerText = formatCurrency(annualGrandTotal);
+            document.getElementById('analysis-kpi-monthly').innerText = formatCurrency(monthlyGrandAvg);
+
+            // 9. Renderizar Gráfica de Barras Apiladas (Stacked Bars)
+            renderMonthlyAnalysisChart(displayTickers, matrix, annualGrandTotal);
+        }
+
+        // Helper para renderizado limpio de divisas en tablas de matriz (ahorra espacio)
+        function formatCurrencyMatrix(val) {
+            if (val === 0) return "-";
+            return '$' + val.toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+        }
+
+        function renderMonthlyAnalysisChart(tickers, matrix, grandTotal) {
+            const chartCtx = document.getElementById('chart-monthly-dividends');
+            if (!chartCtx) return;
+
+            const fallback = document.getElementById('fallback-monthly-dividends');
+
+            if (chartMonthlyDividends) {
+                chartMonthlyDividends.destroy();
+                chartMonthlyDividends = null;
+            }
+
+            if (grandTotal === 0) {
+                if (fallback) fallback.classList.remove('hidden');
+                return;
+            }
+            if (fallback) fallback.classList.add('hidden');
+
+            const datasets = [];
+            const paletteColors = ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#14b8a6', '#6366f1'];
+            let colorIndex = 0;
+
+            tickers.forEach(ticker => {
+                const dataValues = matrix[ticker];
+                const tickerSum = dataValues.reduce((sum, v) => sum + v, 0);
+
+                if (tickerSum > 0) {
+                    datasets.push({
+                        label: ticker,
+                        data: dataValues,
+                        backgroundColor: paletteColors[colorIndex % paletteColors.length],
+                        borderRadius: 4
+                    });
+                    colorIndex++;
+                }
+            });
+
+            chartMonthlyDividends = new Chart(chartCtx.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            stacked: true,
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8', font: { size: 9 } }
+                        },
+                        y: {
+                            stacked: true,
+                            grid: { color: '#1e293b' },
+                            ticks: { color: '#94a3b8', font: { size: 9 } }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#94a3b8', font: { size: 9 }, boxWidth: 10 }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.dataset.label}: ${formatCurrency(context.raw)}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ================= SECCIÓN 5: APORTACIONES =================
+        function renderAportacionesSection() {
+            const tbody = document.getElementById('cash-history-rows');
+            tbody.innerHTML = '';
+
+            if (state.aportaciones.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-500 text-xs">No hay movimientos.</td></tr>`;
+                return;
+            }
+
+            state.aportaciones.forEach(a => {
+                tbody.insertAdjacentHTML('beforeend', `
+                    <tr class="hover:bg-slate-900/60 transition">
+                        <td class="p-3 text-slate-400 font-semibold text-[11px]">${a.date}</td>
+                        <td class="p-3 text-slate-200 font-medium">${a.concept}</td>
+                        <td class="p-3 text-right font-extrabold ${a.amount >= 0 ? 'text-brand-400' : 'text-red-400'}">${formatCurrency(a.amount)}</td>
+                        <td class="p-3 text-center">
+                            <button onclick="undoContribution('${a.id}')" class="text-red-400 text-[10px] font-bold">Quitar</button>
+                        </td>
+                    </tr>
+                `);
+            });
+        }
+
+        function executeCashContribution(event) {
+            event.preventDefault();
+            const amount = parseFloat(document.getElementById('cash-amount').value);
+            const concept = document.getElementById('cash-concept').value.trim();
+            const rawDate = document.getElementById('cash-date').value;
+
+            let formattedDate = new Date().toLocaleDateString('es-MX');
+            if (rawDate) { const parts = rawDate.split('-'); if (parts.length === 3) formattedDate = `${parts[2]}/${parts[1]}/${parts[0]}`; }
+
+            state.aportaciones.unshift({ id: 'a-' + Date.now(), date: formattedDate, amount, concept });
+            saveStateToStorage(); renderAportacionesSection();
+            document.getElementById('cash-amount').value = ''; document.getElementById('cash-concept').value = '';
+            showToast('Efectivo registrado con éxito.', 'success');
+        }
+
+        // Remover aportaciones queriendo conciliar
+        function undoContribution(id) {
+            state.aportaciones = state.aportaciones.filter(x => x.id !== id);
+            saveStateToStorage(); renderAportacionesSection();
+            showToast('Aportación de capital removida.', 'info');
+        }
+
+        function formatCurrency(val) { return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(val); }
+        
+        // Sistema global de Toasts UI
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toastId = `toast-${Date.now()}`;
+            
+            let bgClass = 'bg-slate-900 border-slate-800 text-slate-200';
+            let icon = 'info';
+            
+            if (type === 'success') {
+                bgClass = 'bg-slate-900 border-brand-500/30 text-slate-100';
+                icon = 'check-circle';
+            } else if (type === 'error') {
+                bgClass = 'bg-slate-900 border-red-500/30 text-slate-100';
+                icon = 'x-circle';
+            }
+
+            const toastHtml = `
+                <div id="${toastId}" class="flex items-center gap-2.5 px-4 py-3 rounded-xl border ${bgClass} shadow-xl transition-all duration-300 translate-y-2 opacity-0 shrink-0 max-w-sm">
+                    <i data-lucide="${icon}" class="w-4 h-4 ${type === 'success' ? 'text-brand-500' : type === 'error' ? 'text-red-400' : 'text-blue-400'} shrink-0"></i>
+                    <span class="text-xs font-semibold">${message}</span>
+                </div>
+            `;
+
+            container.insertAdjacentHTML('beforeend', toastHtml);
+            const element = document.getElementById(toastId);
+            
+            setTimeout(() => {
+                element.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                element.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => element.remove(), 300);
+            }, 4000);
+
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
